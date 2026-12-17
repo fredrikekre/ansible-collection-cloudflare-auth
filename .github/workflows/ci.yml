@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # ansible-test requires the collection to be checked out at
+  # ansible_collections/<namespace>/<name>.
+  sanity:
+    name: sanity (ansible-core ${{ matrix.ansible }}, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lowest and highest supported controller Python for each ansible-core
+          - {ansible: '2.16', python: '3.10'}
+          - {ansible: '2.17', python: '3.12'}
+          - {ansible: '2.18', python: '3.11'}
+          - {ansible: '2.19', python: '3.13'}
+          - {ansible: '2.20', python: '3.12'}
+          - {ansible: '2.21', python: '3.13'}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: ansible_collections/fredrikekre/cloudflare_auth
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install ansible-core
+        run: python -m pip install "ansible-core~=${{ matrix.ansible }}.0"
+      - name: Run ansible-test sanity
+        working-directory: ansible_collections/fredrikekre/cloudflare_auth
+        run: ansible-test sanity --color --python ${{ matrix.python }} --requirements
+
+  tests:
+    name: tests (ansible-core ${{ matrix.ansible }}, Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ansible: '2.16', python: '3.10', os: ubuntu-latest}
+          - {ansible: '2.17', python: '3.12', os: ubuntu-latest}
+          - {ansible: '2.18', python: '3.11', os: ubuntu-latest}
+          - {ansible: '2.19', python: '3.13', os: ubuntu-latest}
+          - {ansible: '2.20', python: '3.12', os: ubuntu-latest}
+          - {ansible: '2.21', python: '3.13', os: ubuntu-latest}
+          - {ansible: '2.21', python: '3.13', os: macos-latest}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: python -m pip install "ansible-core~=${{ matrix.ansible }}.0" pytest
+      - name: Run tests
+        run: python -m pytest -v tests

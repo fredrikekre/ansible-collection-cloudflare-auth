@@ -1,0 +1,21 @@
+namespace: fredrikekre
+name: cloudflare_auth
+version: 0.1.0
+readme: README.md
+authors:
+  - Fredrik Ekre (@fredrikekre)
+description: Short-lived Cloudflare API tokens from a cf CLI login.
+license:
+  - MIT
+tags:
+  - cloudflare
+  - cloud
+  - security
+repository: https://github.com/fredrikekre/ansible-collection-cloudflare-auth
+issues: https://github.com/fredrikekre/ansible-collection-cloudflare-auth/issues
+build_ignore:
+  - .git
+  - .github
+  - .venv
+  - .pytest_cache
+  - "*.tar.gz"

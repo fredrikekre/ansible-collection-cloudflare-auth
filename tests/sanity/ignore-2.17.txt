@@ -1,0 +1,2 @@
+plugins/lookup/oauth_token.py validate-modules:missing-gplv3-license # the collection is MIT licensed
+plugins/lookup/token.py validate-modules:missing-gplv3-license # the collection is MIT licensed
